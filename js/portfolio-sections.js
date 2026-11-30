@@ -16,7 +16,10 @@
   /* Section reveals */
   const revealItems = [...document.querySelectorAll("[data-reveal]")];
 
-  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+  if (window.gsap) {
+    document.documentElement.classList.add("sections--gsap");
+    revealItems.forEach((item) => item.classList.add("is-visible"));
+  } else if (prefersReducedMotion || !("IntersectionObserver" in window)) {
     revealItems.forEach((item) => item.classList.add("is-visible"));
   } else {
     const revealObserver = new IntersectionObserver(

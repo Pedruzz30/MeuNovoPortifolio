@@ -1459,3 +1459,8 @@ body.is-menu-open {
     transform: none !important;
   }
 }
+
+/* GSAP owns chapter entrances; keep the no-library layout and content visible. */
+.js.sections--gsap .chapter-section [data-reveal] {
+  transition: none;
+}

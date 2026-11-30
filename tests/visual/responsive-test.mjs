@@ -246,12 +246,25 @@ try {
   assert.equal(await evaluate('const iframe = document.querySelector(".project__iframe"); return iframe.getAttribute("src") === iframe.dataset.src;'), true);
   console.log("PASS proximity loading of live project previews");
 
+  // Every editorial chapter must complete its entrance and clear inline styles.
+  await navigate(1440, 900);
+  for (const id of ["about", "stacks", "notes", "contact"]) {
+    const selector = "#" + id + " .chapter-header";
+    await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:"center", behavior:"instant"}); return true;`);
+    await waitFor(`return document.querySelector(${JSON.stringify(selector)}).dataset.revealState === "complete";`, "Chapter motion did not finish: " + id);
+    assert.equal(await evaluate(`return document.querySelector(${JSON.stringify(selector)}).style.transform;`), "");
+    assert.equal(await evaluate(`return document.querySelector(${JSON.stringify(selector)}).style.opacity;`), "");
+    console.log("PASS editorial chapter: " + id);
+  }
+  assert.equal(runtimeErrors.length, 0, JSON.stringify(runtimeErrors));
+
   await navigate(390, 900, true);
   assert.equal(await evaluate('return document.querySelector("#hero").classList.contains("hero--effects-paused");'), true,
     "Reduced motion should suspend hero effects");
   assert.equal(await evaluate('return document.querySelector("#hero").dataset.motionState;'), "static", "Reduced motion must skip opening animation");
   assert.equal(await evaluate('return document.querySelector(".hero__title").style.transform;'), "", "Reduced motion left inline title transforms");
   assert.equal(await evaluate('return window.ScrollTrigger.getAll().filter(t => t.trigger?.closest("#work")).length;'), 0, "Reduced motion must not register project reveals");
+  assert.equal(await evaluate('return [...document.querySelectorAll(".chapter-section [data-reveal]")].every(item => item.dataset.revealState === "static");'), true, "Reduced motion must leave editorial chapters static");
   const reduced = await evaluate(`
     const preview = document.querySelector(".project__iframe");
     const frame = document.querySelector(".project__iframe-frame");
