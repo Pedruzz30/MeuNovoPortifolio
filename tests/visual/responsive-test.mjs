@@ -195,7 +195,8 @@ try {
       if (await evaluate(code)) return;
       await new Promise((resolve) => setTimeout(resolve, 75));
     }
-    assert.fail(message);
+    const diagnostics = await evaluate(`return { scrollY, viewport: innerHeight, project: document.querySelector(".project--space")?.dataset.revealState, projectTop: document.querySelector(".project--space")?.getBoundingClientRect().top, triggers: window.ScrollTrigger?.getAll().map(t => ({ start: t.start, end: t.end, progress: t.progress, target: t.trigger?.id })) };`);
+    assert.fail(message + ": " + JSON.stringify(diagnostics));
   };
   const paused = `return document.querySelector("#hero").classList.contains("hero--effects-paused");`;
   const playing = `return !document.querySelector("#hero").classList.contains("hero--effects-paused");`;
@@ -218,11 +219,14 @@ try {
   await navigate(1440, 900);
   assert.equal(await evaluate('return window.ScrollTrigger?.version;'), "3.15.1");
   assert.equal(await evaluate('return document.querySelector("#work").classList.contains("work--gsap");'), true);
-  await evaluate('document.querySelector(".project--space").scrollIntoView({block:"start", behavior:"instant"}); return true;');
+  await evaluate('const project = document.querySelector(".project--space"); window.scrollTo({top: window.scrollY + project.getBoundingClientRect().top - 100, behavior:"instant"}); return true;');
   await waitFor('return document.querySelector(".project--space").dataset.revealState === "complete";', "Project motion did not complete");
   assert.equal(await evaluate('return document.querySelector(".project--space .project__iframe-frame").style.clipPath;'), "", "Project mask was not cleared");
   assert.equal(await evaluate('return document.querySelector(".project--space .project__title").style.transform;'), "", "Project text transform was not cleared");
   assert.equal(await evaluate('return document.querySelector(".project--space .project__iframe-frame").style.getPropertyValue("--iframe-scale") !== "";'), true, "Missing iframe scale after motion");
+  await evaluate('window.scrollTo({top:0,behavior:"instant"}); return true;');
+  await evaluate('const project = document.querySelector(".project--space"); window.scrollTo({top:window.scrollY + project.getBoundingClientRect().top - 100,behavior:"instant"}); return true;');
+  assert.equal(await evaluate('return document.querySelector(".project--space").dataset.revealState;'), "complete", "Project reveal must not replay");
   console.log("PASS ScrollTrigger project reveal and cleanup");
 
   // External previews must be activated by proximity, even with reduced motion.

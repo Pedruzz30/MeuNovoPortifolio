@@ -10,9 +10,20 @@
   const chapters = [...work.querySelectorAll(".work__header, .project")];
   const visible = (element) => getComputedStyle(element).display !== "none";
 
-  media.add("(prefers-reduced-motion: no-preference)", (context) => {
+  chapters.forEach((chapter) => { chapter.dataset.revealState = "static"; });
+  media.add("(prefers-reduced-motion: no-preference)", () => {
     const desktop = window.matchMedia("(min-width: 761px)").matches;
     const animated = [];
+    const triggers = [];
+    const animationContexts = [];
+    const callbacks = new Map();
+    // A viewport observer also covers direct anchor jumps and restored scroll.
+    // Both paths share the same one-shot guard, so they cannot replay a reveal.
+    const observer = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) callbacks.get(entry.target)?.();
+      }
+    }, { rootMargin: "0px 0px -16% 0px", threshold: 0 }) : null;
 
     for (const chapter of chapters) {
       if (played.has(chapter)) continue;
@@ -22,7 +33,9 @@
       const play = () => {
         if (played.has(chapter)) return;
         played.add(chapter);
+        observer?.unobserve(chapter);
         chapter.dataset.revealState = "running";
+        const animationContext = gsap.context(() => {
 
         const tl = gsap.timeline({
           defaults: { ease: "power3.out", overwrite: "auto" },
@@ -49,25 +62,33 @@
             clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.86, clearProps: "clipPath,opacity",
           }, 0.06);
         }
+        }, chapter);
+        animationContexts.push(animationContext);
       };
 
-      ScrollTrigger.create({
+      const enter = () => {
+        if (played.has(chapter) || document.hidden) return;
+        const rect = chapter.getBoundingClientRect();
+        if (rect.bottom <= 0 || rect.top >= innerHeight) return;
+        play();
+      };
+      callbacks.set(chapter, enter);
+      observer?.observe(chapter);
+
+      triggers.push(ScrollTrigger.create({
         trigger: chapter,
         start: "top 84%",
         once: true,
-        onEnter: () => {
-          // Already-passed chapters (restored scroll or deep links) need no reveal.
-          if (chapter.getBoundingClientRect().bottom <= 0 || document.hidden) {
-            played.add(chapter);
-            chapter.dataset.revealState = "complete";
-            return;
-          }
-          context.add(play);
-        },
-      });
+        onEnter: enter,
+        onEnterBack: enter,
+        onRefresh: enter,
+      }));
     }
 
     return () => {
+      observer?.disconnect();
+      triggers.forEach((trigger) => trigger.kill());
+      animationContexts.forEach((animationContext) => animationContext.revert());
       animated.forEach((chapter) => { chapter.dataset.revealState = "static"; });
     };
   });
