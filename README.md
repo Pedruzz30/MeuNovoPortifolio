@@ -66,6 +66,8 @@ python -m http.server 5501 --directory dist
 - URL planejada:
   https://pedruzz30.github.io/MeuNovoPortifolio/
 
+Os previews ao vivo são ativados quando seus frames chegam a até 600 px da viewport. Após ativados, permanecem carregados para evitar reinicializações ao voltar. Os links diretos dos projetos continuam disponíveis mesmo sem JavaScript.
+
 ## Teste no navegador
 
 Na integração contínua, os scripts executam com servidor estático e Chrome

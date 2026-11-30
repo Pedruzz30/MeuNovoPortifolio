@@ -575,6 +575,23 @@
    IFRAME
    ========================================================= */
 
+/* The reserved 16:10 frame stays stable before the remote document starts. */
+.project__preview-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #05090b;
+  color: rgba(235, 232, 222, 0.65);
+  font: 400 10px/1.5 "IBM Plex Mono", monospace;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+.project__iframe:not([src]) {
+  visibility: hidden;
+}
+
 .project__iframe {
   position: absolute;
 

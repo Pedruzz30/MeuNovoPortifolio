@@ -144,6 +144,16 @@ try {
   await waitFor(playing, "Hero animation did not resume");
   console.log("PASS offscreen hero animation suspension and resume");
 
+  // External previews must be activated by proximity, even with reduced motion.
+  await navigate(1440, 900);
+  assert.equal(await evaluate('return document.querySelectorAll(".project__iframe[data-src]").length;'), 3);
+  assert.equal(await evaluate('return [...document.querySelectorAll(".project__iframe")].at(-1).hasAttribute("src");'), false,
+    "Distant preview must not load at the top of the page");
+  await evaluate('document.querySelector(".project__iframe-frame").scrollIntoView({block:"center", behavior:"instant"}); return true;');
+  await waitFor('return document.querySelector(".project__iframe").hasAttribute("src");', "First preview did not activate near viewport");
+  assert.equal(await evaluate('const iframe = document.querySelector(".project__iframe"); return iframe.getAttribute("src") === iframe.dataset.src;'), true);
+  console.log("PASS proximity loading of live project previews");
+
   await navigate(390, 900, true);
   assert.equal(await evaluate('return document.querySelector("#hero").classList.contains("hero--effects-paused");'), true,
     "Reduced motion should suspend hero effects");
@@ -157,6 +167,8 @@ try {
       storyOpen: story.open };
   `);
   assert(reduced.transform !== "none", "Reduced motion cropped the iframe preview");
+  await evaluate('document.querySelector(".project__iframe-frame").scrollIntoView({block:"center", behavior:"instant"}); return true;');
+  await waitFor('return document.querySelector(".project__iframe").hasAttribute("src");', "Reduced motion blocked preview loading");
   assert(reduced.storyOpen, "Native details does not expand");
   console.log(`PASS reduced-motion iframe layout and case-study disclosure: ${JSON.stringify(reduced)}`);
 } finally {

@@ -238,7 +238,32 @@
      REDUCED MOTION
      ======================================================= */
 
-  if (prefersReducedMotion) {
+  /* Explicit proximity loading: remote sites cannot start during HTML parsing.
+     Keep initialized previews alive to avoid reloads and visual flicker on return. */
+  const pendingPreviews = iframeFrames
+    .map((frame) => frame.querySelector("iframe[data-src]"))
+    .filter(Boolean);
+
+  function activatePreview(preview) {
+    if (preview.hasAttribute("src")) return;
+    preview.src = preview.dataset.src;
+  }
+
+  if ("IntersectionObserver" in window) {
+    const loadObserver = new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const preview = entry.target.querySelector("iframe[data-src]");
+        if (preview) activatePreview(preview);
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: "600px 0px", threshold: 0 });
+    pendingPreviews.forEach((preview) => loadObserver.observe(preview.parentElement));
+  } else {
+    pendingPreviews.forEach(activatePreview);
+  }
+
+  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
 
     work.classList.add("work--reduced-motion");
 
