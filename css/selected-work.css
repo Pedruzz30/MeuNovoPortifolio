@@ -2122,3 +2122,20 @@
 @media (prefers-reduced-motion: reduce) {
   .project-story__toggle { transition: none !important; }
 }
+
+/* GSAP owns the one-time reveal; keep CSS layout, iframe scaling and hover effects. */
+.js .work--gsap .work__header .work__chapter,
+.js .work--gsap .work__header .work__intro,
+.js .work--gsap .work__header .work__disciplines,
+.js .work--gsap .work__header .work__title {
+  transition: none;
+}
+.js .work--gsap .project.is-visible :is(.project__index, .project__title, .project__type, .project__description, .project__meta, .case-link) {
+  animation: none;
+}
+.js .work--gsap .project--github.is-visible .github-card {
+  transition-delay: 0s;
+}
+.js .work--gsap .work__header.is-visible .work__orb {
+  transition: transform 0.18s ease-out;
+}

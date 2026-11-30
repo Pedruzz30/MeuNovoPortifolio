@@ -38,6 +38,8 @@ jobs:
           node --check js/hero-effects.js
           node --check js/hero-motion.js
           node --check js/vendor/gsap.min.js
+          node --check js/vendor/ScrollTrigger.min.js
+          node --check js/work-motion.js
           node --check js/selected-work.js
           node --check js/portfolio-sections.js
           node --check tests/visual/responsive-test.mjs

@@ -46,6 +46,8 @@
   document.documentElement.classList.add("js");
 
   work.classList.add("work--js");
+  const useEditorialMotion = Boolean(window.gsap && window.ScrollTrigger);
+  if (useEditorialMotion) work.classList.add("work--gsap");
 
 
   /* =======================================================
@@ -281,7 +283,10 @@
      HEADER REVEAL
      ======================================================= */
 
-  if (workHeader) {
+  if (useEditorialMotion) {
+    workHeader?.classList.add("is-visible");
+    projects.forEach((project) => project.classList.add("is-visible"));
+  } else if (workHeader) {
 
     const headerObserver =
       new IntersectionObserver(
@@ -317,6 +322,7 @@
      PROJECT REVEAL
      ======================================================= */
 
+  if (!useEditorialMotion) {
   const projectObserver =
     new IntersectionObserver(
 
@@ -352,6 +358,7 @@
     projectObserver.observe(project);
 
   });
+  }
 
 
   /* =======================================================
@@ -625,6 +632,7 @@
     };
 
 
+  if (!useEditorialMotion) {
   window.addEventListener(
     "scroll",
     requestScrollMotion,
@@ -644,6 +652,7 @@
 
 
   updateScrollMotion();
+  }
 
 
   /* =======================================================
