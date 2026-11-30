@@ -45,7 +45,7 @@ O código-fonte continua funcionando como site estático via Live Server,
 sem instalar dependências. O deploy usa uma etapa de otimização independente.
 
 ```bash
-python -m pip install Pillow==11.3.0
+python -m pip install -r requirements-build.txt
 python scripts/build.py
 python scripts/check_build.py
 python -m http.server 5501 --directory dist
@@ -54,6 +54,7 @@ python -m http.server 5501 --directory dist
 - `scripts/build.py` cria `dist/`, converte os PNG do projeto para WebP
   (qualidade 88), ajusta referências do HTML/CSS e gera `robots.txt`,
   `sitemap.xml` e `.nojekyll`.
+- As fontes Bodoni Moda e IBM Plex Mono são locais, com licenças OFL em `assets/fonts/`. O build combina e minifica os quatro CSS na ordem original, sem alterar os fontes editáveis.
 - O fundo do hero tem preload e o retrato mantém prioridade alta. Os dois assets históricos sem referências são omitidos de `dist/`, sem apagar os originais.
 - As imagens PNG de origem são preservadas no repositório e continuam
   disponíveis para desenvolvimento sem build; **não edite `dist/`**.

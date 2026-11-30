@@ -37,6 +37,7 @@ body {
 
 html {
   scroll-behavior: auto;
+  scrollbar-color: #657176 #081014;
 }
 
 html.has-deep-link {

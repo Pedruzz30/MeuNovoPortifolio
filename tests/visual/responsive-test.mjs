@@ -195,6 +195,10 @@ try {
     console.log(`PASS viewport=${width}x${height}, role=${stats.roleFontSize}px, tagline=${stats.taglineFontSize}px`);
   }
 
+  assert.equal(await evaluate('return document.fonts.check("400 100px Bodoni Moda", "PEDRO PIMENTA") && document.fonts.check("400 16px IBM Plex Mono", "SISTEMAS");'), true, "Local fonts failed to load");
+  assert.equal(await evaluate('return performance.getEntriesByType("resource").some(entry => entry.name.includes("fonts.googleapis.com") || entry.name.includes("fonts.gstatic.com"));'), false, "External font request detected");
+  console.log("PASS local typography without Google Fonts runtime requests");
+
   // The grain must stop when its hero is no longer visible and resume on return.
   await navigate(1440, 900);
   const waitFor = async (code, message) => {

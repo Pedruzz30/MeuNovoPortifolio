@@ -29,8 +29,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install image build dependency
-        run: python -m pip install Pillow==11.3.0
+      - name: Install build dependencies
+        run: python -m pip install -r requirements-build.txt
       - name: Build optimized static site
         run: python scripts/build.py
       - name: Check scripts and HTML structure
@@ -83,7 +83,7 @@ jobs:
           node-version: '22'
       - name: Build site
         run: |
-          python -m pip install Pillow==11.3.0
+          python -m pip install -r requirements-build.txt
           python scripts/build.py
           mkdir -p /tmp/portfolio-lighthouse
           python -m http.server 5501 --bind 127.0.0.1 --directory dist > /tmp/portfolio-audit-server.log 2>&1 &
@@ -126,8 +126,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install image build dependency
-        run: python -m pip install Pillow==11.3.0
+      - name: Install build dependencies
+        run: python -m pip install -r requirements-build.txt
       - name: Build deployment
         run: python scripts/build.py
       - uses: actions/configure-pages@v5

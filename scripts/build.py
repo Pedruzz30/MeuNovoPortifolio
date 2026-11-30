@@ -8,8 +8,9 @@ from xml.sax.saxutils import escape
 
 try:
     from PIL import Image, ImageOps
+    from rcssmin import cssmin
 except ImportError as exc:
-    raise SystemExit("Pillow is required: python -m pip install Pillow") from exc
+    raise SystemExit("Install build dependencies: python -m pip install -r requirements-build.txt") from exc
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -57,6 +58,24 @@ def main() -> None:
     for original, optimized in conversions:
         print(f"image: {original.name} {original.stat().st_size:,} B -> {optimized.stat().st_size:,} B")
         original.unlink()
+
+    # All source styles live in the same directory, so relative URLs stay valid.
+    styles = ("fonts.css", "main.css", "selected-work.css", "portfolio-sections.css")
+    css_dir = DIST / "css"
+    chunks = [(css_dir / name).read_text(encoding="utf-8") for name in styles]
+    combined = cssmin("\n".join(chunks), keep_bang_comments=True)
+    (css_dir / "portfolio.min.css").write_text(combined, encoding="utf-8")
+    index = DIST / "index.html"
+    html = index.read_text(encoding="utf-8")
+    for position, name in enumerate(styles):
+        tag = f'<link rel="stylesheet" href="./css/{name}" />'
+        if html.count(tag) != 1:
+            raise RuntimeError(f"Missing or duplicate source stylesheet: {name}")
+        html = html.replace(tag, '<link rel="stylesheet" href="./css/portfolio.min.css" />' if position == 0 else "", 1)
+    index.write_text(html, encoding="utf-8")
+    for name in styles:
+        (css_dir / name).unlink()
+    print(f"css bundle: {sum(len(chunk.encode('utf-8')) for chunk in chunks):,} B -> {len(combined.encode('utf-8')):,} B")
 
     (DIST / ".nojekyll").touch()
     (DIST / "robots.txt").write_text(
