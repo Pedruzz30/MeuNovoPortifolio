@@ -216,6 +216,13 @@ img {
   transform: rotate(90deg);
 }
 
+/* Keep the editorial texture, but stop animation outside the viewport. */
+.hero--effects-paused .hero__grain,
+.hero--effects-paused .hero__grain::before {
+  animation-play-state: paused;
+  will-change: auto;
+}
+
 @keyframes noise {
   0% {
     transform: translate3d(0, 0, 0);
@@ -845,6 +852,8 @@ img {
 
   opacity: 0;
 
+  left: 0;
+  top: 0;
   transform: translate(-50%, -50%);
 
   background:
@@ -861,10 +870,7 @@ img {
   transition:
     opacity 0.25s ease;
 
-  will-change:
-    left,
-    top,
-    opacity;
+  will-change: transform, opacity;
 }
 
 

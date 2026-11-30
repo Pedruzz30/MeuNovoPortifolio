@@ -126,7 +126,27 @@ try {
     console.log(`PASS viewport=${width}, role=${stats.roleFontSize}px, tagline=${stats.taglineFontSize}px`);
   }
 
+  // The grain must stop when its hero is no longer visible and resume on return.
+  await navigate(1440, 900);
+  const waitFor = async (code, message) => {
+    for (let attempt = 0; attempt < 40; attempt++) {
+      if (await evaluate(code)) return;
+      await new Promise((resolve) => setTimeout(resolve, 75));
+    }
+    assert.fail(message);
+  };
+  const paused = `return document.querySelector("#hero").classList.contains("hero--effects-paused");`;
+  const playing = `return !document.querySelector("#hero").classList.contains("hero--effects-paused");`;
+  await evaluate('window.scrollTo(0, document.querySelector("#hero").offsetHeight + 100); return true;');
+  await waitFor(paused, "Offscreen hero animation was not paused");
+  assert.equal(await evaluate('return getComputedStyle(document.querySelector(".hero__grain")).animationPlayState;'), "paused");
+  await evaluate('window.scrollTo(0, 0); return true;');
+  await waitFor(playing, "Hero animation did not resume");
+  console.log("PASS offscreen hero animation suspension and resume");
+
   await navigate(390, 900, true);
+  assert.equal(await evaluate('return document.querySelector("#hero").classList.contains("hero--effects-paused");'), true,
+    "Reduced motion should suspend hero effects");
   const reduced = await evaluate(`
     const preview = document.querySelector(".project__iframe");
     const frame = document.querySelector(".project__iframe-frame");
