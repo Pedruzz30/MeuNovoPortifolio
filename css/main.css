@@ -119,10 +119,10 @@ img {
     Figura levemente deslocada para a direita.
     O JS precisa manter o translateX(-50%).
   */
-  left: 54%;
-  bottom: -10%;
+  left: 49%;
+  bottom: -7%;
 
-  height: 95%;
+  height: 109%;
   width: auto;
   max-width: none;
 
@@ -132,11 +132,20 @@ img {
 
   pointer-events: none;
   user-select: none;
+}
 
-  will-change: transform;
 
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+@media (pointer: fine) {
+  .hero__figure {
+    transition: transform 180ms ease-out;
+  }
+}
+
+/* Fade the lateral crop where the portrait is narrower than the hero. */
+@media (min-width: 1101px) and (min-aspect-ratio: 19/10) {
+  .hero__figure {
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
 }
 
 
@@ -158,20 +167,20 @@ img {
       rgba(2, 9, 13, 0.95) 0%,
       rgba(2, 9, 13, 0.45) 22%,
       transparent 48%,
-      rgba(2, 7, 10, 0.1) 70%,
+      transparent 66%,
       rgba(2, 7, 10, 0.8) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(3, 8, 10, 0.52) 0%,
-      transparent 28%,
-      transparent 64%,
+      rgba(3, 8, 10, 0.44) 0%,
+      transparent 22%,
+      transparent 57%,
       rgba(3, 8, 10, 0.82) 100%
     ),
     radial-gradient(
-      circle at 50% 42%,
-      transparent 20%,
-      rgba(0, 0, 0, 0.16) 55%,
+      circle at 56% 38%,
+      transparent 25%,
+      rgba(0, 0, 0, 0.12) 55%,
       rgba(0, 0, 0, 0.58) 100%
     );
 }
@@ -193,7 +202,7 @@ img {
 
   pointer-events: none;
 
-  opacity: 0.15;
+  opacity: 0.105;
 
   background-image:
     url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.72'/%3E%3C/svg%3E");
@@ -865,6 +874,11 @@ img {
 
 @media (max-width: 1100px) {
 
+  .hero__figure {
+    left: 46%;
+    height: 106%;
+  }
+
   .topbar {
     left: 28px;
     right: 28px;
@@ -965,22 +979,9 @@ img {
      ------------------------- */
 
   .hero__figure {
-    /*
-      Continua usando a mesma classe do HTML.
-      Não existe mais .hero__portrait.
-    */
-
-    left: 56%;
-    bottom: -2%;
-
-    height: 96%;
-    width: auto;
-
-    max-width: none;
-
-    transform: translateX(-50%);
-
-    object-fit: contain;
+    left: 41%;
+    bottom: -4%;
+    height: min(108%, calc(72% + 75vw));
   }
 
 
@@ -992,16 +993,16 @@ img {
     background:
       linear-gradient(
         180deg,
-        rgba(3, 8, 10, 0.42) 0%,
-        rgba(3, 8, 10, 0.05) 25%,
-        rgba(3, 8, 10, 0.03) 56%,
+        rgba(3, 8, 10, 0.38) 0%,
+        transparent 23%,
+        transparent 52%,
         rgba(3, 8, 10, 0.78) 100%
       ),
       linear-gradient(
         90deg,
         rgba(2, 9, 13, 0.40) 0%,
         transparent 36%,
-        transparent 76%,
+        transparent 82%,
         rgba(2, 7, 10, 0.25) 100%
       );
   }
@@ -1013,7 +1014,7 @@ img {
 
   .hero__grain,
   .hero__grain::before {
-    opacity: 0.11;
+    opacity: 0.08;
 
     animation-duration: 0.45s;
   }
@@ -1211,12 +1212,6 @@ img {
 
   .micro--left {
     left: 28px;
-  }
-
-  .hero__figure {
-    left: 57%;
-
-    height: 97%;
   }
 
   .hero__content {
