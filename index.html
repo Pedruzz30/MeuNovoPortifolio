@@ -28,15 +28,14 @@
   <meta name="twitter:description" content="Portfólio de engenharia de software e desenvolvimento criativo." />
   <meta name="twitter:image" content="https://pedruzz30.github.io/MeuNovoPortifolio/assets/images/FundoHeroIMG.png" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="font" href="./assets/fonts/bodoni-moda-latin-standard-normal.woff2" type="font/woff2" crossorigin />
+  <link rel="preload" as="font" href="./assets/fonts/ibm-plex-mono-latin-400-normal.woff2" type="font/woff2" crossorigin />
 
-  <link
-    href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=IBM+Plex+Mono:wght@300;400;500&display=swap"
-    rel="stylesheet"
-  >
+  <!-- The CSS background is part of the first viewport. Discover it before CSS parsing. -->
+  <link rel="preload" as="image" href="./assets/images/FundoHeroIMG.png" />
 
   <!-- Styles are loaded from general to section-specific. Keep this order. -->
+  <link rel="stylesheet" href="./css/fonts.css" />
   <link rel="stylesheet" href="./css/main.css" />
   <link rel="stylesheet" href="./css/selected-work.css" />
   <link rel="stylesheet" href="./css/portfolio-sections.css" />
@@ -68,7 +67,7 @@
     <header class="topbar">
 
       <div class="brand-block">
-        <a class="brand" href="#hero" aria-label="Pedro Pimenta — início">
+        <a class="brand" href="#hero" aria-label="PA — Pedro Pimenta, início">
           PA
         </a>
 
@@ -362,11 +361,14 @@
           </div>
 
           <div class="project__image-frame project__iframe-frame">
+            <div class="project__preview-placeholder" aria-hidden="true">
+              <span>PRÉVIA DO PROJETO</span>
+            </div>
             <iframe
               class="project__iframe"
-              src="https://pedruzz30.github.io/SpaceUnderground/"
+              data-src="https://pedruzz30.github.io/SpaceUnderground/"
               title="Prévia — Space Underground"
-              loading="lazy"
+              loading="eager"
               referrerpolicy="strict-origin-when-cross-origin"
               scrolling="no"
               tabindex="-1"
@@ -401,11 +403,14 @@
           </div>
 
           <div class="project__image-frame project__iframe-frame">
+            <div class="project__preview-placeholder" aria-hidden="true">
+              <span>PRÉVIA DO PROJETO</span>
+            </div>
             <iframe
               class="project__iframe"
-              src="https://pedruzz30.github.io/TattooSite/?embed=portfolio"
+              data-src="https://pedruzz30.github.io/TattooSite/?embed=portfolio"
               title="Prévia — Tattoo Site"
-              loading="lazy"
+              loading="eager"
               referrerpolicy="strict-origin-when-cross-origin"
               scrolling="no"
               tabindex="-1"
@@ -554,11 +559,14 @@
           </div>
 
           <div class="project__image-frame project__iframe-frame">
+            <div class="project__preview-placeholder" aria-hidden="true">
+              <span>PRÉVIA DO PROJETO</span>
+            </div>
             <iframe
               class="project__iframe"
-              src="https://lucianopimentapsi.com/"
+              data-src="https://lucianopimentapsi.com/"
               title="Prévia — Luciano Pimenta Psicólogo"
-              loading="lazy"
+              loading="eager"
               referrerpolicy="strict-origin-when-cross-origin"
               scrolling="no"
               tabindex="-1"
@@ -649,7 +657,6 @@
               href="https://github.com/Pedruzz30/PizzariaNuclear"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Abrir o repositório Pizzaria Nuclear no GitHub"
             >
               <span class="github-card__index">01 <small>WEB APP</small></span>
               <div class="github-card__name">
@@ -672,7 +679,6 @@
               href="https://github.com/Pedruzz30/Sistema_de_Gerenciamento"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Abrir o repositório StockOS no GitHub"
             >
               <span class="github-card__index">02 <small>SISTEMA</small></span>
               <div class="github-card__name">
@@ -695,7 +701,6 @@
               href="https://github.com/Pedruzz30/Jarvis"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Abrir o repositório Jarvis no GitHub"
             >
               <span class="github-card__index">03 <small>IA</small></span>
               <div class="github-card__name">
@@ -1181,7 +1186,7 @@
     </div>
 
     <footer class="site-footer" data-reveal>
-      <a class="site-footer__brand" href="#hero" aria-label="Voltar ao início">
+      <a class="site-footer__brand" href="#hero" aria-label="PA — Voltar ao início">
         <span>PA</span>
         <i></i>
         <small>PEDRO PIMENTA</small>
@@ -1205,8 +1210,12 @@
 
   <!-- Each script owns the interactions of its matching page section. -->
   <script src="./js/hero-effects.js"></script>
-  <script src="./js/selected-work.js"></script>
-  <script src="./js/portfolio-sections.js"></script>
+  <script defer src="./js/vendor/gsap.min.js"></script>
+  <script defer src="./js/portfolio-sections.js"></script>
+  <script defer src="./js/section-motion.js" fetchpriority="low"></script>
+  <script defer src="./js/selected-work.js"></script>
+  <script defer src="./js/hero-motion.js"></script>
+  <script defer src="./js/work-motion.js" fetchpriority="low"></script>
 
 </body>
 </html>

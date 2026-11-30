@@ -80,11 +80,10 @@
    GRAIN
    ========================================================= */
 
-.work__grain,
-.work__grain::before {
+.work__grain {
   position: absolute;
 
-  inset: -60%;
+  inset: 0;
 
   content: "";
 
@@ -95,35 +94,8 @@
   background-image:
     url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='.72'/%3E%3C/svg%3E");
 
-  animation: workNoise 0.4s steps(2) infinite;
-
-  will-change: transform;
-}
-
-.work__grain::before {
-  transform: rotate(90deg);
-}
-
-@keyframes workNoise {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-
-  25% {
-    transform: translate3d(2%, -1%, 0);
-  }
-
-  50% {
-    transform: translate3d(-1%, 2%, 0);
-  }
-
-  75% {
-    transform: translate3d(1%, 1%, 0);
-  }
-
-  100% {
-    transform: translate3d(-2%, -1%, 0);
-  }
+  background-size: 180px 180px;
+  background-repeat: repeat;
 }
 
 
@@ -574,6 +546,23 @@
 /* =========================================================
    IFRAME
    ========================================================= */
+
+/* The reserved 16:10 frame stays stable before the remote document starts. */
+.project__preview-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #05090b;
+  color: rgba(235, 232, 222, 0.65);
+  font: 400 10px/1.5 "IBM Plex Mono", monospace;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+.project__iframe:not([src]) {
+  visibility: hidden;
+}
 
 .project__iframe {
   position: absolute;
@@ -2104,4 +2093,29 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .project-story__toggle { transition: none !important; }
+}
+
+/* GSAP owns the one-time reveal; keep CSS layout, iframe scaling and hover effects. */
+.js .work--gsap .work__header .work__chapter,
+.js .work--gsap .work__header .work__intro,
+.js .work--gsap .work__header .work__disciplines,
+.js .work--gsap .work__header .work__title {
+  transition: none;
+}
+.js .work--gsap .project.is-visible :is(.project__index, .project__title, .project__type, .project__description, .project__meta, .case-link) {
+  animation: none;
+}
+.js .work--gsap .project--github.is-visible .github-card {
+  transition-delay: 0s;
+}
+.js .work--gsap .work__header.is-visible .work__orb {
+  transition: transform 0.18s ease-out;
+}
+
+.js .work--gsap .project__iframe-frame { transition: none; }
+/* Reveal targets stay visible even if the library is unavailable. */
+
+/* Large chapters use static, tiled grain instead of a full-section animation. */
+.case-link:focus-visible .case-link__circle {
+  border-color: currentColor;
 }

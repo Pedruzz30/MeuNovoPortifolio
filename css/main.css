@@ -37,6 +37,7 @@ body {
 
 html {
   scroll-behavior: auto;
+  scrollbar-color: #657176 #081014;
 }
 
 html.has-deep-link {
@@ -190,11 +191,10 @@ img {
    FILM GRAIN
    ========================================================= */
 
-.hero__grain,
-.hero__grain::before {
+.hero__grain {
   position: absolute;
 
-  inset: -60%;
+  inset: -4%;
 
   z-index: 3;
 
@@ -207,13 +207,19 @@ img {
   background-image:
     url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.72'/%3E%3C/svg%3E");
 
+  background-size: 180px 180px;
+  background-repeat: repeat;
   animation: noise 0.28s steps(2) infinite;
 
   will-change: transform;
 }
 
-.hero__grain::before {
-  transform: rotate(90deg);
+/* One bounded texture layer avoids allocating a second oversized surface. */
+
+/* Keep the editorial texture, but stop animation outside the viewport. */
+.hero--effects-paused .hero__grain {
+  animation-play-state: paused;
+  will-change: auto;
 }
 
 @keyframes noise {
@@ -845,6 +851,8 @@ img {
 
   opacity: 0;
 
+  left: 0;
+  top: 0;
   transform: translate(-50%, -50%);
 
   background:
@@ -861,10 +869,7 @@ img {
   transition:
     opacity 0.25s ease;
 
-  will-change:
-    left,
-    top,
-    opacity;
+  will-change: transform, opacity;
 }
 
 
@@ -1012,11 +1017,11 @@ img {
      GRAIN MOBILE
      ------------------------- */
 
-  .hero__grain,
-  .hero__grain::before {
+  .hero__grain {
+    inset: 0;
     opacity: 0.08;
-
-    animation-duration: 0.45s;
+    animation: none;
+    will-change: auto;
   }
 
 
