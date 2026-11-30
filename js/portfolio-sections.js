@@ -55,6 +55,20 @@
     window.setTimeout(revealVisibleItems, 900);
   }
 
+  // The decorative marquee must not run while offscreen or in a hidden tab.
+  const marquee = document.querySelector(".about__marquee");
+  if (marquee && "IntersectionObserver" in window) {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    let marqueeVisible = false;
+    const syncMarquee = () => marquee.classList.toggle("is-in-view", marqueeVisible && !document.hidden && !preference.matches);
+    new IntersectionObserver(([entry]) => {
+      marqueeVisible = entry.isIntersecting;
+      syncMarquee();
+    }).observe(marquee);
+    document.addEventListener("visibilitychange", syncMarquee);
+    preference.addEventListener("change", syncMarquee);
+  }
+
   /* Accessible notes accordion */
   const notes = [...document.querySelectorAll(".note")];
 

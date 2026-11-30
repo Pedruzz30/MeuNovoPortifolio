@@ -34,18 +34,11 @@
   const pointerEnabled = () => !motionPreference.matches && finePointer.matches && !document.hidden;
 
   let workInView = true;
-  function syncGrain() {
-    work.classList.toggle("work--effects-paused", !workInView || document.hidden || motionPreference.matches);
-  }
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {
       workInView = entry.isIntersecting;
-      syncGrain();
     }, { rootMargin: "-1px 0px -1px 0px" }).observe(work);
   }
-  document.addEventListener("visibilitychange", syncGrain);
-  motionPreference.addEventListener("change", syncGrain);
-  syncGrain();
 
 
   /* =======================================================
@@ -55,7 +48,7 @@
   document.documentElement.classList.add("js");
 
   work.classList.add("work--js");
-  const useEditorialMotion = Boolean(window.gsap && window.ScrollTrigger);
+  const useEditorialMotion = Boolean(window.gsap);
   if (useEditorialMotion) work.classList.add("work--gsap");
 
 

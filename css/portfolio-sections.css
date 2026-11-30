@@ -15,28 +15,16 @@
   font-family: "IBM Plex Mono", monospace;
 }
 
-.chapter-noise,
-.chapter-noise::before {
+.chapter-noise {
   position: absolute;
   z-index: -1;
-  inset: -60%;
+  inset: 0;
   content: "";
   pointer-events: none;
   opacity: 0.075;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.72'/%3E%3C/svg%3E");
-  animation: chapterNoise 0.4s steps(2) infinite;
-}
-
-.chapter-noise::before {
-  transform: rotate(90deg);
-}
-
-@keyframes chapterNoise {
-  0% { transform: translate3d(0, 0, 0); }
-  25% { transform: translate3d(2%, -1%, 0); }
-  50% { transform: translate3d(-1%, 2%, 0); }
-  75% { transform: translate3d(1%, 1%, 0); }
-  100% { transform: translate3d(-2%, -1%, 0); }
+  background-size: 180px 180px;
+  background-repeat: repeat;
 }
 
 .chapter-header {
@@ -362,6 +350,11 @@
   line-height: 1;
   letter-spacing: -0.035em;
   animation: marquee 32s linear infinite;
+  animation-play-state: paused;
+}
+
+.about__marquee.is-in-view div {
+  animation-play-state: running;
 }
 
 .about__marquee i {

@@ -228,9 +228,10 @@ try {
 
   // ScrollTrigger must reveal the chapter without altering the virtual iframe scale.
   await navigate(1440, 900);
-  assert.equal(await evaluate('return window.ScrollTrigger?.version;'), "3.15.1");
+  assert.equal(await evaluate('return Boolean(window.ScrollTrigger);'), false, "ScrollTrigger should not compete with the initial hero");
   assert.equal(await evaluate('return document.querySelector("#work").classList.contains("work--gsap");'), true);
   await evaluate('const project = document.querySelector(".project--space"); window.scrollTo({top: window.scrollY + project.getBoundingClientRect().top - 100, behavior:"instant"}); return true;');
+  await waitFor('return window.ScrollTrigger?.version === "3.15.1";', "Desktop ScrollTrigger did not load near work");
   await waitFor('return document.querySelector(".project--space").dataset.revealState === "complete";', "Project motion did not complete");
   assert.equal(await evaluate('return document.querySelector(".project--space .project__iframe-frame").style.clipPath;'), "", "Project mask was not cleared");
   assert.equal(await evaluate('return document.querySelector(".project--space .project__title").style.transform;'), "", "Project text transform was not cleared");
@@ -251,14 +252,24 @@ try {
   assert.equal(await evaluate('const iframe = document.querySelector(".project__iframe"); return iframe.getAttribute("src") === iframe.dataset.src;'), true);
   console.log("PASS proximity loading of live project previews");
 
-  // Work grain and pointer interactions must follow live motion preferences.
+  // No full-page animation surfaces: static grain and offscreen marquee.
   await navigate(1440, 900);
-  await waitFor('return document.querySelector("#work").classList.contains("work--effects-paused");', "Offscreen work grain should pause");
+  assert.equal(await evaluate('return getComputedStyle(document.querySelector(".work__grain")).animationName;'), "none");
+  assert.equal(await evaluate('return [...document.querySelectorAll(".chapter-noise")].every(el => getComputedStyle(el).animationName === "none");'), true);
+  assert.equal(await evaluate('return getComputedStyle(document.querySelector(".about__marquee div")).animationPlayState;'), "paused");
   await evaluate('document.querySelector(".work__header").scrollIntoView({block:"center",behavior:"instant"}); return true;');
-  await waitFor('return !document.querySelector("#work").classList.contains("work--effects-paused");', "Work grain should resume");
+  await waitFor('return window.ScrollTrigger?.version === "3.15.1";', "Desktop plugin should activate");
   await command("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  await waitFor('return document.querySelector("#work").classList.contains("work--effects-paused") && window.ScrollTrigger.getAll().filter(t => t.trigger?.closest("#work")).length === 0;', "Live reduced-motion change should suspend work effects");
-  console.log("PASS live reduced-motion change and offscreen work grain");
+  await waitFor('return (window.ScrollTrigger?.getAll() ?? []).filter(t => t.trigger?.closest("#work")).length === 0;', "Live reduced-motion change should remove work triggers");
+  console.log("PASS static chapter textures and live reduced-motion cleanup");
+
+  // Mobile retains motion without the extra desktop plugin.
+  await navigate(390, 844);
+  assert.equal(await evaluate('return getComputedStyle(document.querySelector(".hero__grain")).animationName;'), "none");
+  await evaluate('document.querySelector(".project--space").scrollIntoView({block:"center",behavior:"instant"}); return true;');
+  await waitFor('return document.querySelector(".project--space").dataset.revealState === "complete";', "Mobile project motion did not finish");
+  assert.equal(await evaluate('return Boolean(window.ScrollTrigger);'), false, "Mobile must not download ScrollTrigger");
+  console.log("PASS mobile GSAP reveals without desktop plugin");
 
   // Every editorial chapter must complete its entrance and clear inline styles.
   await navigate(1440, 900);
@@ -279,7 +290,7 @@ try {
     "Reduced motion should suspend hero effects");
   assert.equal(await evaluate('return document.querySelector("#hero").dataset.motionState;'), "static", "Reduced motion must skip opening animation");
   assert.equal(await evaluate('return document.querySelector(".hero__title").style.transform;'), "", "Reduced motion left inline title transforms");
-  assert.equal(await evaluate('return window.ScrollTrigger.getAll().filter(t => t.trigger?.closest("#work")).length;'), 0, "Reduced motion must not register project reveals");
+  assert.equal(await evaluate('return (window.ScrollTrigger?.getAll() ?? []).filter(t => t.trigger?.closest("#work")).length;'), 0, "Reduced motion must not register project reveals");
   assert.equal(await evaluate('return [...document.querySelectorAll(".chapter-section [data-reveal]")].every(item => item.dataset.revealState === "static");'), true, "Reduced motion must leave editorial chapters static");
   const reduced = await evaluate(`
     const preview = document.querySelector(".project__iframe");
