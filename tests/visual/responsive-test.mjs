@@ -206,6 +206,14 @@ try {
   await waitFor(playing, "Hero animation did not resume");
   console.log("PASS offscreen hero animation suspension and resume");
 
+  // The opening animation must finish without leaving inline positioning styles.
+  await navigate(1440, 900);
+  assert.equal(await evaluate('return window.gsap?.version;'), "3.15.1", "GSAP must load locally");
+  await waitFor('return document.querySelector("#hero").dataset.motionState === "complete";', "Opening motion did not finish");
+  assert.equal(await evaluate('return document.querySelector(".hero__title").style.transform;'), "", "Opening left inline title transforms");
+  assert.equal(await evaluate('return getComputedStyle(document.querySelector(".hero__title")).opacity;'), "1", "Title must remain visible");
+  console.log("PASS opening motion completes and restores baseline styles");
+
   // External previews must be activated by proximity, even with reduced motion.
   await navigate(1440, 900);
   assert.equal(await evaluate('return document.querySelectorAll(".project__iframe[data-src]").length;'), 3);
@@ -219,6 +227,8 @@ try {
   await navigate(390, 900, true);
   assert.equal(await evaluate('return document.querySelector("#hero").classList.contains("hero--effects-paused");'), true,
     "Reduced motion should suspend hero effects");
+  assert.equal(await evaluate('return document.querySelector("#hero").dataset.motionState;'), "static", "Reduced motion must skip opening animation");
+  assert.equal(await evaluate('return document.querySelector(".hero__title").style.transform;'), "", "Reduced motion left inline title transforms");
   const reduced = await evaluate(`
     const preview = document.querySelector(".project__iframe");
     const frame = document.querySelector(".project__iframe-frame");

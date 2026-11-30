@@ -92,3 +92,7 @@ composição e direitos das imagens de terceiros.
 - **Yunk Vino** é um estudo de design **não oficial**, sem afiliação
   ao artista. Verifique as licenças de imagens antes de publicá-las.
 - A seção Contato encaminha à Space Underground e seu formulário.
+
+## Motion design
+
+A abertura editorial usa GSAP 3.15.1 (core, hospedado localmente em `js/vendor/gsap.min.js`), sem CDN em runtime. Fonte oficial: https://github.com/greensock/GSAP/tree/5e6c35ff8eedea12d4f229129def635277d8b0f2 ; licença: https://gsap.com/standard-license/ . Preserve o cabeçalho de licença do fornecedor. O script `hero-motion.js` controla apenas a entrada da tipografia e dos detalhes decorativos; o retrato e os efeitos de ponteiro continuam sob `hero-effects.js`. A página permanece legível sem a biblioteca, sem preloader e com `prefers-reduced-motion`. A abertura não deve ser repetida ao navegar por âncoras. ScrollTrigger não foi introduzido nesta etapa.
