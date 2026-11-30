@@ -36,6 +36,9 @@
     rel="stylesheet"
   >
 
+  <!-- The CSS background is part of the first viewport. Discover it before CSS parsing. -->
+  <link rel="preload" as="image" href="./assets/images/FundoHeroIMG.png" />
+
   <!-- Styles are loaded from general to section-specific. Keep this order. -->
   <link rel="stylesheet" href="./css/main.css" />
   <link rel="stylesheet" href="./css/selected-work.css" />

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 import shutil
-import sys
 from xml.sax.saxutils import escape
 
 try:
@@ -16,6 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 SITE_URL = "https://pedruzz30.github.io/MeuNovoPortifolio/"
 ASSET_FOLDERS = ("assets", "css", "js")
+# Historical design assets remain in source control, not the deployed site.
+ARCHIVED_IMAGES = {"PerfilFotoHeroIMG.png", "DesignFigmaIMG.png"}
 
 
 def main() -> None:
@@ -28,7 +29,13 @@ def main() -> None:
 
     image_dir = DIST / "assets" / "images"
     conversions = []
+    documents = [DIST / "index.html", *DIST.rglob("*.css"), *DIST.rglob("*.js")]
+    source_text = "\n".join(document.read_text(encoding="utf-8") for document in documents)
     for original in sorted(image_dir.glob("*.png")):
+        if original.name in ARCHIVED_IMAGES and original.name not in source_text:
+            print(f"archive: omit unused {original.name} ({original.stat().st_size:,} B)")
+            original.unlink()
+            continue
         optimized = original.with_suffix(".webp")
         with Image.open(original) as source:
             image = ImageOps.exif_transpose(source)
@@ -41,7 +48,7 @@ def main() -> None:
 
     # Rewrite both HTML image references (including social sharing tags) and
     # CSS backgrounds. Source files continue to work without a build step.
-    for document in [DIST / "index.html", *DIST.glob("css/*.css")]:
+    for document in documents:
         content = document.read_text(encoding="utf-8")
         for original, optimized in conversions:
             content = content.replace(original.name, optimized.name)
@@ -65,7 +72,7 @@ def main() -> None:
     html = (DIST / "index.html").read_text(encoding="utf-8")
     if ".png" in html:
         raise RuntimeError("Production HTML unexpectedly references a PNG")
-    for image_name in ("PerfilFotoHeroIMG.webp", "FundoHeroIMG.webp"):
+    for image_name in ("PerfilFotoHeroIMG_cinematic.webp", "FundoHeroIMG.webp"):
         if not (image_dir / image_name).exists():
             raise RuntimeError(f"Missing required image: {image_name}")
     print(f"Build completed: {DIST}")

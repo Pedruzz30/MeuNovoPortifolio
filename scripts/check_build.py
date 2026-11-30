@@ -12,6 +12,8 @@ class PortfolioParser(HTMLParser):
         self.ids = []
         self.links = []
         self.images = []
+        self.preloaded_images = []
+        self.hero_image = None
         self.main_count = 0
         self.h1_count = 0
 
@@ -23,6 +25,10 @@ class PortfolioParser(HTMLParser):
             self.links.append(data["href"])
         if tag == "img":
             self.images.append(data.get("src", ""))
+            if "hero__figure" in data.get("class", "").split():
+                self.hero_image = data
+        if tag == "link" and data.get("rel") == "preload" and data.get("as") == "image":
+            self.preloaded_images.append(data.get("href", ""))
         if tag == "main":
             self.main_count += 1
         if tag == "h1":
@@ -42,6 +48,13 @@ def main():
     for image in parser.images:
         assert image.endswith(".webp"), f"Unoptimized image reference: {image}"
         assert (DIST / image).resolve().is_file(), f"Image missing: {image}"
+    assert parser.hero_image, "Missing hero portrait"
+    assert parser.hero_image.get("src") == "./assets/images/PerfilFotoHeroIMG_cinematic.webp", "Incorrect hero asset"
+    assert parser.hero_image.get("fetchpriority") == "high", "Hero portrait must have high priority"
+    assert parser.hero_image.get("loading") != "lazy", "Hero portrait must not be lazy loaded"
+    assert "./assets/images/FundoHeroIMG.webp" in parser.preloaded_images, "Missing hero background preload"
+    for image in parser.preloaded_images:
+        assert (DIST / image).is_file(), f"Preloaded image missing: {image}"
     assert "og:image" in html and "rel=\"canonical\"" in html, "Missing SEO metadata"
     assert "project-stories-title" in parser.ids, "Missing project studies"
     assert (DIST / "assets" / "favicon.svg").is_file(), "Missing favicon"

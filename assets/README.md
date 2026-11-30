@@ -2,8 +2,9 @@
 
 | Arquivo | Uso |
 | --- | --- |
-| `images/PerfilFotoHeroIMG.png` | Retrato principal do hero e imagem da seção Sobre. |
+| `images/PerfilFotoHeroIMG_cinematic.png` | Retrato atual do hero e da seção Sobre. |
+| `images/PerfilFotoHeroIMG.png` | Retrato histórico, omitido do build enquanto não referenciado. |
 | `images/FundoHeroIMG.png` | Textura/fundo visual do hero. |
-| `images/DesignFigmaIMG.png` | Imagem relacionada ao trabalho de design no Figma. |
+| `images/DesignFigmaIMG.png` | Referência histórica de design; omitida do build enquanto não referenciada. |
 
 Use nomes descritivos para novos arquivos e mantenha todas as imagens do site em `assets/images/`.

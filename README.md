@@ -54,6 +54,7 @@ python -m http.server 5501 --directory dist
 - `scripts/build.py` cria `dist/`, converte os PNG do projeto para WebP
   (qualidade 88), ajusta referências do HTML/CSS e gera `robots.txt`,
   `sitemap.xml` e `.nojekyll`.
+- O fundo do hero tem preload e o retrato mantém prioridade alta. Os dois assets históricos sem referências são omitidos de `dist/`, sem apagar os originais.
 - As imagens PNG de origem são preservadas no repositório e continuam
   disponíveis para desenvolvimento sem build; **não edite `dist/`**.
 - `.github/workflows/portfolio.yml` valida HTML, scripts, responsividade
