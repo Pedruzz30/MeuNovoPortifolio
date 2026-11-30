@@ -2142,3 +2142,19 @@
 
 .js .work--gsap .project__iframe-frame { transition: none; }
 /* Reveal targets stay visible even if the library is unavailable. */
+
+/* Suspend decorative noise when it cannot be seen. Keep a static texture. */
+.work--effects-paused .work__grain,
+.work--effects-paused .work__grain::before {
+  animation-play-state: paused;
+  will-change: auto;
+}
+@media (max-width: 760px) {
+  .work__grain, .work__grain::before {
+    animation-play-state: paused;
+    will-change: auto;
+  }
+}
+.case-link:focus-visible .case-link__circle {
+  border-color: currentColor;
+}

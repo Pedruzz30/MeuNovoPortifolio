@@ -78,7 +78,7 @@ node tests/visual/smoke-test.mjs http://127.0.0.1:5501/
 node tests/visual/responsive-test.mjs http://127.0.0.1:5501/
 ```
 
-O teste cobre tamanhos de 320, 360, 390, 768 e 1440 px, menu mobile,
+O teste cobre 12 viewports de 320×568 a 3440×1440 px, menu mobile,
 movimento reduzido, estudos de caso e ausência de rolagem horizontal.
 O teste aguarda efetivamente `document.fonts.ready` e registra uma amostra inicial em 390 e 1440 px no artifact `portfolio-visual-qa/performance-baseline.json`: LCP e CLS provisórios, FCP, tarefas longas, recursos e status das fontes. São dados de laboratório sem controle de cache/rede, não métricas de campo, INP ou pontuação Lighthouse. Compare futuras animações sob condições equivalentes.
 
@@ -98,3 +98,5 @@ composição e direitos das imagens de terceiros.
 A abertura editorial usa GSAP 3.15.1 (core, hospedado localmente em `js/vendor/gsap.min.js`), sem CDN em runtime. Fonte oficial: https://github.com/greensock/GSAP/tree/5e6c35ff8eedea12d4f229129def635277d8b0f2 ; licença: https://gsap.com/standard-license/ . Preserve o cabeçalho de licença do fornecedor. O script `hero-motion.js` controla apenas a entrada da tipografia e dos detalhes decorativos; o retrato e os efeitos de ponteiro continuam sob `hero-effects.js`. A página permanece legível sem a biblioteca, sem preloader e com `prefers-reduced-motion`. A abertura não deve ser repetida ao navegar por âncoras. ScrollTrigger 3.15.1 também é local e controla revelações únicas da seção Projetos: linhas tipográficas, detalhes e entrada leve do frame decorativo. Quando disponível, substitui os reveals CSS e o deslocamento de título por scroll do script anterior; os hovers, escala e carregamento dos iframes permanecem independentes. Sem a biblioteca, o fallback anterior continua funcional. Um observador de viewport complementa os gatilhos para saltos por âncora e rolagem restaurada, com uma única execução por capítulo. A animação usa um tween por capítulo, sem máscara sobre documentos ao vivo, para limitar trabalho de composição. Não há pinning ou scroll hijacking.
 
 `section-motion.js` aplica entradas individuais e discretas em Sobre, Stacks, Notas e Contato, preservando conteúdo visível antes da animação, links, acordeões e foco. Desativa os reveals CSS quando GSAP está disponível; sem GSAP, permanece o fallback original. A preferência de movimento reduzido é observada durante a sessão.
+
+A auditoria Lighthouse 13.5.0 roda separadamente em mobile e desktop sobre o build, gera relatórios JSON no artifact `portfolio-lighthouse` e registra os scores e métricas nos logs. A execução bem-sucedida é exigida antes do deploy, sem impor notas artificiais a uma única amostra. O resultado é laboratorial; INP de campo exige dados reais. Microinterações de ponteiro são limitadas a uma atualização por frame e desabilitadas em touch, abas ocultas ou movimento reduzido.

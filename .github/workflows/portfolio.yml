@@ -68,10 +68,51 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  audit:
+    name: Lighthouse mobile and desktop
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build site
+        run: |
+          python -m pip install Pillow==11.3.0
+          python scripts/build.py
+          mkdir -p /tmp/portfolio-lighthouse
+          python -m http.server 5501 --bind 127.0.0.1 --directory dist > /tmp/portfolio-audit-server.log 2>&1 &
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:5501/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:5501/ > /dev/null
+      - name: Collect Lighthouse reports
+        run: |
+          for profile in mobile desktop; do
+            flags=()
+            if [ "$profile" = desktop ]; then flags+=(--preset=desktop); fi
+            npm exec --yes --package=lighthouse@13.5.0 -- lighthouse http://127.0.0.1:5501/ "${flags[@]}" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path="/tmp/portfolio-lighthouse/$profile.json" --quiet
+          done
+          node -e 'for (const profile of ["mobile","desktop"]) { const report = require("/tmp/portfolio-lighthouse/"+profile+".json"); if(report.runtimeError) throw Error(JSON.stringify(report.runtimeError)); console.log(profile, JSON.stringify({scores:Object.fromEntries(Object.entries(report.categories).map(([k,v])=>[k,Math.round(v.score*100)])), lcpMs:report.audits["largest-contentful-paint"].numericValue, cls:report.audits["cumulative-layout-shift"].numericValue,tbtMs:report.audits["total-blocking-time"].numericValue})); }'
+      - name: Preserve Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-lighthouse
+          path: /tmp/portfolio-lighthouse/
+          if-no-files-found: ignore
+          retention-days: 14
+
   deploy:
     name: Publish GitHub Pages
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: verify
+    needs: [verify, audit]
     permissions:
       contents: read
       pages: write

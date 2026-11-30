@@ -28,15 +28,24 @@
     ...work.querySelectorAll(".case-link")
   ];
 
-  const prefersReducedMotion =
-    window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+  const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 761px)");
+  const prefersReducedMotion = motionPreference.matches;
+  const pointerEnabled = () => !motionPreference.matches && finePointer.matches && !document.hidden;
 
-  const finePointer =
-    window.matchMedia(
-      "(pointer: fine)"
-    ).matches;
+  let workInView = true;
+  function syncGrain() {
+    work.classList.toggle("work--effects-paused", !workInView || document.hidden || motionPreference.matches);
+  }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      workInView = entry.isIntersecting;
+      syncGrain();
+    }, { rootMargin: "-1px 0px -1px 0px" }).observe(work);
+  }
+  document.addEventListener("visibilitychange", syncGrain);
+  motionPreference.addEventListener("change", syncGrain);
+  syncGrain();
 
 
   /* =======================================================
@@ -361,198 +370,47 @@
   }
 
 
-  /* =======================================================
-     WORK ORB — CURSOR REACTION
-     ======================================================= */
-
-  if (
-    orb &&
-    finePointer
-  ) {
-
-    let orbX = 0;
-    let orbY = 0;
-
-    let targetOrbX = 0;
-    let targetOrbY = 0;
-
-    let orbRaf = null;
-
-
-    const animateOrb = () => {
-
-      orbX +=
-        (targetOrbX - orbX) * 0.06;
-
-      orbY +=
-        (targetOrbY - orbY) * 0.06;
-
-
-      orb.style.transform = `
-        translate3d(
-          ${orbX}px,
-          ${orbY}px,
-          0
-        )
-      `;
-
-
-      if (
-        Math.abs(targetOrbX - orbX) >
-          0.02 ||
-        Math.abs(targetOrbY - orbY) >
-          0.02
-      ) {
-
-        orbRaf =
-          requestAnimationFrame(
-            animateOrb
-          );
-
-      } else {
-
-        orbRaf = null;
-
-      }
-
+  /* Pointer microinteractions are frame-batched and restricted to fine pointers.
+     The orb reacts only in its own header. Keep the links' hit areas stationary. */
+  const resetters = [];
+  function bindPointer(surface, target, strength, scale) {
+    if (!surface || !target) return;
+    let pending = null;
+    let point = null;
+    const reset = () => {
+      if (pending !== null) cancelAnimationFrame(pending);
+      pending = null;
+      point = null;
+      target.style.removeProperty("transform");
     };
-
-
-    const requestOrbAnimation =
-      () => {
-
-        if (orbRaf) return;
-
-        orbRaf =
-          requestAnimationFrame(
-            animateOrb
-          );
-
-      };
-
-
-    work.addEventListener(
-      "pointermove",
-      (event) => {
-
-        const rect =
-          work.getBoundingClientRect();
-
-
-        const nx =
-          (
-            event.clientX -
-            rect.left
-          ) /
-          rect.width -
-          0.5;
-
-
-        const ny =
-          (
-            event.clientY -
-            rect.top
-          ) /
-          rect.height -
-          0.5;
-
-
-        targetOrbX =
-          nx * 20;
-
-        targetOrbY =
-          ny * 15;
-
-
-        requestOrbAnimation();
-
-      }
-    );
-
-
-    work.addEventListener(
-      "pointerleave",
-      () => {
-
-        targetOrbX = 0;
-        targetOrbY = 0;
-
-        requestOrbAnimation();
-
-      }
-    );
-
+    resetters.push(reset);
+    surface.addEventListener("pointermove", event => {
+      if (!pointerEnabled() || event.pointerType === "touch") return;
+      point = { x: event.clientX, y: event.clientY };
+      if (pending !== null) return;
+      pending = requestAnimationFrame(() => {
+        pending = null;
+        if (!point || !pointerEnabled()) return;
+        const rect = surface.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const clamp = value => Math.max(-1, Math.min(1, value));
+        const x = clamp((point.x - rect.left) / rect.width * 2 - 1) * strength;
+        const y = clamp((point.y - rect.top) / rect.height * 2 - 1) * strength;
+        target.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+      });
+    }, { passive: true });
+    surface.addEventListener("pointerleave", reset);
+    surface.addEventListener("pointercancel", reset);
+    surface.addEventListener("focusout", reset);
   }
-
-
-  /* =======================================================
-     MAGNETIC CASE LINKS
-     ======================================================= */
-
-  if (
-    finePointer &&
-    window.innerWidth > 760
-  ) {
-
-    caseLinks.forEach(
-      (link) => {
-
-        const circle =
-          link.querySelector(
-            ".case-link__circle"
-          );
-
-        if (!circle) return;
-
-
-        link.addEventListener(
-          "pointermove",
-          (event) => {
-
-            const rect =
-              link.getBoundingClientRect();
-
-
-            const x =
-              event.clientX -
-              rect.left -
-              rect.width / 2;
-
-
-            const y =
-              event.clientY -
-              rect.top -
-              rect.height / 2;
-
-
-            circle.style.transform = `
-              translate3d(
-                ${x * 0.12}px,
-                ${y * 0.12}px,
-                0
-              )
-              scale(1.08)
-            `;
-
-          }
-        );
-
-
-        link.addEventListener(
-          "pointerleave",
-          () => {
-
-            circle.style.transform =
-              "";
-
-          }
-        );
-
-      }
-    );
-
-  }
-
+  bindPointer(workHeader, orb, 9, 1);
+  for (const link of caseLinks) bindPointer(link, link.querySelector(".case-link__circle"), 7, 1.06);
+  const resetPointerEffects = () => {
+    if (!pointerEnabled()) resetters.forEach(reset => reset());
+  };
+  motionPreference.addEventListener("change", resetPointerEffects);
+  finePointer.addEventListener("change", resetPointerEffects);
+  document.addEventListener("visibilitychange", resetPointerEffects);
 
   /* =======================================================
      SCROLL-BASED SUBTLE MOVEMENT
@@ -622,7 +480,7 @@
   const requestScrollMotion =
     () => {
 
-      if (scrollRaf) return;
+      if (scrollRaf || motionPreference.matches || document.hidden || !workInView) return;
 
       scrollRaf =
         requestAnimationFrame(
@@ -674,6 +532,7 @@
         "pointerenter",
         () => {
 
+          if (!pointerEnabled()) return;
           project.classList.add(
             "is-hovered"
           );

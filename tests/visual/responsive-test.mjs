@@ -107,8 +107,8 @@ await command("Page.addScriptToEvaluateOnNewDocument", {
 const labSamples = [];
 
 try {
-  for (const width of [320, 360, 390, 768, 1440]) {
-    await navigate(width);
+  for (const [width, height] of [[320,568],[360,800],[390,844],[430,932],[768,1024],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080],[2560,1440],[3440,1440]]) {
+    await navigate(width, height);
     const stats = await evaluate(`
       const root = document.documentElement;
       const button = document.querySelector(".menu-btn");
@@ -186,12 +186,13 @@ try {
         `Mobile keyboard navigation failed: ${JSON.stringify(menu)}`);
     }
     if (width === 360 || width === 1440) {
+      await new Promise(resolve => setTimeout(resolve, 900));
       const { data } = await command("Page.captureScreenshot", {
         format: "png", captureBeyondViewport: false,
       });
       await writeFile(`/tmp/portfolio-shots/portfolio-${width}.png`, Buffer.from(data, "base64"));
     }
-    console.log(`PASS viewport=${width}, role=${stats.roleFontSize}px, tagline=${stats.taglineFontSize}px`);
+    console.log(`PASS viewport=${width}x${height}, role=${stats.roleFontSize}px, tagline=${stats.taglineFontSize}px`);
   }
 
   // The grain must stop when its hero is no longer visible and resume on return.
@@ -246,6 +247,15 @@ try {
   assert.equal(await evaluate('const iframe = document.querySelector(".project__iframe"); return iframe.getAttribute("src") === iframe.dataset.src;'), true);
   console.log("PASS proximity loading of live project previews");
 
+  // Work grain and pointer interactions must follow live motion preferences.
+  await navigate(1440, 900);
+  await waitFor('return document.querySelector("#work").classList.contains("work--effects-paused");', "Offscreen work grain should pause");
+  await evaluate('document.querySelector(".work__header").scrollIntoView({block:"center",behavior:"instant"}); return true;');
+  await waitFor('return !document.querySelector("#work").classList.contains("work--effects-paused");', "Work grain should resume");
+  await command("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await waitFor('return document.querySelector("#work").classList.contains("work--effects-paused") && window.ScrollTrigger.getAll().filter(t => t.trigger?.closest("#work")).length === 0;', "Live reduced-motion change should suspend work effects");
+  console.log("PASS live reduced-motion change and offscreen work grain");
+
   // Every editorial chapter must complete its entrance and clear inline styles.
   await navigate(1440, 900);
   for (const id of ["about", "stacks", "notes", "contact"]) {
@@ -254,6 +264,8 @@ try {
     await waitFor(`return document.querySelector(${JSON.stringify(selector)}).dataset.revealState === "complete";`, "Chapter motion did not finish: " + id);
     assert.equal(await evaluate(`return document.querySelector(${JSON.stringify(selector)}).style.transform;`), "");
     assert.equal(await evaluate(`return document.querySelector(${JSON.stringify(selector)}).style.opacity;`), "");
+    const { data } = await command("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
+    await writeFile(`/tmp/portfolio-shots/chapter-${id}-1440.png`, Buffer.from(data, "base64"));
     console.log("PASS editorial chapter: " + id);
   }
   assert.equal(runtimeErrors.length, 0, JSON.stringify(runtimeErrors));
