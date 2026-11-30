@@ -80,6 +80,8 @@ node tests/visual/responsive-test.mjs http://127.0.0.1:5501/
 
 O teste cobre tamanhos de 320, 360, 390, 768 e 1440 px, menu mobile,
 movimento reduzido, estudos de caso e ausência de rolagem horizontal.
+O teste aguarda efetivamente `document.fonts.ready` e registra uma amostra inicial em 390 e 1440 px no artifact `portfolio-visual-qa/performance-baseline.json`: LCP e CLS provisórios, FCP, tarefas longas, recursos e status das fontes. São dados de laboratório sem controle de cache/rede, não métricas de campo, INP ou pontuação Lighthouse. Compare futuras animações sob condições equivalentes.
+
 Uma aprovação automatizada não substitui revisão humana de tipografia,
 composição e direitos das imagens de terceiros.
 

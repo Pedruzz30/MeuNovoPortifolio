@@ -45,7 +45,7 @@ function once(method) {
 }
 async function evaluate(code) {
   const value = await command("Runtime.evaluate", {
-    expression: `JSON.stringify((() => { ${code} })())`,
+    expression: `(async () => JSON.stringify(await (async () => { ${code} })()))()`,
     returnByValue: true,
     awaitPromise: true,
   });
@@ -67,6 +67,38 @@ async function navigate(width, height = 900, reduce = false) {
 }
 await Promise.all([command("Page.enable"), command("Runtime.enable")]);
 await mkdir("/tmp/portfolio-shots", { recursive: true });
+
+// Collect initial-load lab metrics in the top-level document, before user input.
+await command("Page.addScriptToEvaluateOnNewDocument", {
+  source: `(() => {
+    if (window.top !== window) return;
+    const metrics = { lcpMs: null, cls: 0, longTasks: 0, longTaskMs: 0, supported: [] };
+    window.__portfolioLab = metrics;
+    let sessionStart = -Infinity, lastShift = -Infinity, sessionValue = 0;
+    const observe = (type, consume) => {
+      if (!PerformanceObserver.supportedEntryTypes.includes(type)) return;
+      metrics.supported.push(type);
+      const observer = new PerformanceObserver((list) => list.getEntries().forEach(consume));
+      observer.observe({ type, buffered: true });
+    };
+    observe("largest-contentful-paint", (entry) => { metrics.lcpMs = entry.startTime; });
+    observe("layout-shift", (entry) => {
+      if (entry.hadRecentInput) return;
+      if (entry.startTime - lastShift >= 1000 || entry.startTime - sessionStart >= 5000) {
+        sessionStart = entry.startTime;
+        sessionValue = 0;
+      }
+      sessionValue += entry.value;
+      lastShift = entry.startTime;
+      metrics.cls = Math.max(metrics.cls, sessionValue);
+    });
+    observe("longtask", (entry) => {
+      metrics.longTasks++;
+      metrics.longTaskMs += entry.duration;
+    });
+  })();`,
+});
+const labSamples = [];
 
 try {
   for (const width of [320, 360, 390, 768, 1440]) {
@@ -100,6 +132,36 @@ try {
     if (width <= 390) {
       assert(stats.roleFontSize >= 10, "Mobile role text too small");
       assert(stats.taglineFontSize >= 10, "Mobile tagline too small");
+    }
+    if (width === 390 || width === 1440) {
+      // Sample after fonts are ready and the initial viewport has settled.
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      const sample = await evaluate(`
+        const resources = performance.getEntriesByType("resource");
+        const local = resources.filter((entry) => new URL(entry.name).origin === location.origin);
+        const nav = performance.getEntriesByType("navigation")[0];
+        return {
+          viewport: { width: innerWidth, height: innerHeight },
+          sampleAtMs: Math.round(performance.now()),
+          ...window.__portfolioLab,
+          fcpMs: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null,
+          domContentLoadedMs: nav?.domContentLoadedEventEnd ?? null,
+          loadMs: nav?.loadEventEnd ?? null,
+          localResourceCount: local.length,
+          localResourceTransferBytes: local.reduce((sum, entry) => sum + entry.transferSize, 0),
+          externalResourceCount: resources.length - local.length,
+          fonts: [...document.fonts].map(({family, weight, style, status}) => ({family, weight, style, status})),
+          fontRequests: resources.filter((entry) => /fonts\\.(googleapis|gstatic)\\.com/.test(entry.name))
+            .map(({name, duration, transferSize}) => ({name, duration, transferSize})),
+          activePreviews: document.querySelectorAll(".project__iframe[src]").length,
+        };
+      `);
+      labSamples.push(sample);
+      console.log("LAB initial viewport (provisional metrics): " + JSON.stringify(sample));
+      await writeFile("/tmp/portfolio-shots/performance-baseline.json", JSON.stringify({
+        methodology: "Single initial-viewport sample per size, existing Chrome QA session; cache and network not controlled. LCP/CLS provisional, not field data or Lighthouse; cross-origin transfer size may be unavailable. INP not measured.",
+        samples: labSamples,
+      }, null, 2));
     }
     if (width <= 760) {
       assert(stats.menuVisible, "Missing mobile menu");
