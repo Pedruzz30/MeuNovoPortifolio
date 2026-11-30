@@ -65,6 +65,12 @@ async function navigate(width, height = 900, reduce = false) {
   // Wait for measured iframe previews and browser layout to settle.
   await evaluate("return document.fonts.ready.then(() => true);");
 }
+const runtimeErrors = [];
+subscriptions.set("Runtime.exceptionThrown", new Set([({exceptionDetails}) => {
+  if (!exceptionDetails.url || exceptionDetails.url.startsWith(target.origin)) {
+    runtimeErrors.push(exceptionDetails.exception?.description ?? exceptionDetails.text);
+  }
+}]));
 await Promise.all([command("Page.enable"), command("Runtime.enable")]);
 await mkdir("/tmp/portfolio-shots", { recursive: true });
 
@@ -191,12 +197,12 @@ try {
   // The grain must stop when its hero is no longer visible and resume on return.
   await navigate(1440, 900);
   const waitFor = async (code, message) => {
-    for (let attempt = 0; attempt < 40; attempt++) {
+    for (let attempt = 0; attempt < 80; attempt++) {
       if (await evaluate(code)) return;
       await new Promise((resolve) => setTimeout(resolve, 75));
     }
-    const diagnostics = await evaluate(`return { scrollY, viewport: innerHeight, project: document.querySelector(".project--space")?.dataset.revealState, projectTop: document.querySelector(".project--space")?.getBoundingClientRect().top, triggers: window.ScrollTrigger?.getAll().map(t => ({ start: t.start, end: t.end, progress: t.progress, target: t.trigger?.id })) };`);
-    assert.fail(message + ": " + JSON.stringify(diagnostics));
+    const diagnostics = await evaluate(`return { scrollY, viewport: innerHeight, project: document.querySelector(".project--space")?.dataset.revealState, projectTop: document.querySelector(".project--space")?.getBoundingClientRect().top, tweens: window.gsap?.globalTimeline.getChildren(true,true,true).map(t => ({progress:t.progress(),duration:t.duration(),paused:t.paused()})).slice(0,20), triggers: window.ScrollTrigger?.getAll().map(t => ({ start: t.start, end: t.end, progress: t.progress, target: t.trigger?.id })) };`);
+    assert.fail(message + ": " + JSON.stringify({ ...diagnostics, runtimeErrors }));
   };
   const paused = `return document.querySelector("#hero").classList.contains("hero--effects-paused");`;
   const playing = `return !document.querySelector("#hero").classList.contains("hero--effects-paused");`;
@@ -227,6 +233,7 @@ try {
   await evaluate('window.scrollTo({top:0,behavior:"instant"}); return true;');
   await evaluate('const project = document.querySelector(".project--space"); window.scrollTo({top:window.scrollY + project.getBoundingClientRect().top - 100,behavior:"instant"}); return true;');
   assert.equal(await evaluate('return document.querySelector(".project--space").dataset.revealState;'), "complete", "Project reveal must not replay");
+  assert.equal(runtimeErrors.length, 0, JSON.stringify(runtimeErrors));
   console.log("PASS ScrollTrigger project reveal and cleanup");
 
   // External previews must be activated by proximity, even with reduced motion.

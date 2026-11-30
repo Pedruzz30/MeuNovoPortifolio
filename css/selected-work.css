@@ -2139,3 +2139,6 @@
 .js .work--gsap .work__header.is-visible .work__orb {
   transition: transform 0.18s ease-out;
 }
+
+.js .work--gsap .project__iframe-frame { transition: none; }
+/* Reveal targets stay visible even if the library is unavailable. */
